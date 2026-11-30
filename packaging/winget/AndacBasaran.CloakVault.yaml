@@ -1,0 +1,29 @@
+PackageIdentifier: AndacBasaran.CloakVault
+PackageVersion: 1.0.0
+PackageLocale: en-US
+Publisher: Andac Basaran
+PublisherUrl: https://andacbasaran.com
+PackageName: CloakVault
+PackageUrl: https://cloakvault.andacbasaran.com
+License: MIT
+LicenseUrl: https://github.com/Andacbasaran/CloakVault/blob/main/LICENSE
+ShortDescription: 100% local, reversible AI privacy shield & true document/metadata redactor (CLI + Local Web Studio).
+Tags:
+  - privacy
+  - redaction
+  - pii
+  - secrets
+  - ai-safety
+  - security
+  - cli
+Installers:
+  - Architecture: x64
+    InstallerType: zip
+    NestedInstallerType: portable
+    NestedInstallerFiles:
+      - RelativeFilePath: cloakvault.exe
+        PortableCommandAlias: cloakvault
+    InstallerUrl: https://github.com/Andacbasaran/CloakVault/releases/download/v1.0.0/CloakVault-v1.0.0-Windows-x64.zip
+    InstallerSha256: REPLACE_WITH_SHA256_FROM_RELEASE_SHA256SUMS_TXT
+ManifestType: singleton
+ManifestVersion: 1.6.0

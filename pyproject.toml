@@ -1,0 +1,105 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cloakvault"
+version = "1.0.0"
+description = "100% local, reversible AI privacy shield & true document/metadata redactor (CLI + Local Web Studio). Share PDFs, DOCX, logs, configs, and screenshots with any AI without leaking secrets or PII."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Andac Basaran" }
+]
+keywords = [
+    "privacy",
+    "redaction",
+    "pii",
+    "secrets",
+    "ai-safety",
+    "llm",
+    "anonymizer",
+    "pdf-redaction",
+    "exif-cleaner",
+    "offline",
+    "security",
+    "cli",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Environment :: Web Environment",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "Intended Audience :: Legal Industry",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: Text Processing",
+    "Topic :: Utilities",
+]
+dependencies = []
+
+[project.optional-dependencies]
+pdf = [
+    "pymupdf>=1.24.0",
+    "pypdf>=4.0.0",
+]
+images = [
+    "pillow>=10.0.0",
+]
+full = [
+    "pymupdf>=1.24.0",
+    "pypdf>=4.0.0",
+    "pillow>=10.0.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+    "pyinstaller>=6.0.0",
+    "pillow>=10.0.0",
+    "pypdf>=4.0.0",
+]
+
+[project.urls]
+Homepage = "https://cloakvault.andacbasaran.com"
+Repository = "https://github.com/Andacbasaran/CloakVault"
+Issues = "https://github.com/Andacbasaran/CloakVault/issues"
+Changelog = "https://github.com/Andacbasaran/CloakVault/blob/main/CHANGELOG.md"
+
+[project.scripts]
+cloakvault = "cloakvault.cli:main"
+cloak = "cloakvault.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cloakvault = ["web/*.html"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 110
+exclude = [
+    ".venv",
+    "build",
+    "dist",
+    "release_out",
+    "website",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501", "E402"]

@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloakVault Studio — 100% Local AI Privacy Shield</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #121821;
+      --surface-2: #18212d;
+      --border: #243042;
+      --text: #e6edf3;
+      --muted: #8b9bb4;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --info: #38bdf8;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(18, 24, 33, 0.92);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.08rem;
+      letter-spacing: -0.01em;
+    }
+    .shield-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.1);
+    }
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 22px 20px 48px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    textarea, input[type="text"], input[type="password"], select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      outline: none;
+    }
+    textarea:focus, input:focus, select:focus {
+      border-color: var(--accent);
+    }
+    textarea {
+      min-height: 230px;
+      resize: vertical;
+    }
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+    }
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .btn {
+      background: var(--accent);
+      color: #04130d;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: #223042; }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .pill {
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--info);
+    }
+    .pill.warn {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.3);
+      color: var(--warn);
+    }
+    .pill.ok {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: var(--accent);
+    }
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(24, 33, 45, 0.45);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+    .mt-16 { margin-top: 16px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span>🛡️ CloakVault Studio</span>
+        <span class="shield-badge">● 100% Local · 0 Network Calls</span>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="shield">AI Shield (Mask &amp; Restore)</button>
+        <button class="tab-btn" data-tab="files">Document &amp; EXIF Scrubber</button>
+        <button class="tab-btn" data-tab="vaults">Local Vaults</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: AI SHIELD -->
+    <section id="tab-shield" class="panel active">
+      <div class="controls-bar">
+        <label style="font-size:0.84rem;color:var(--muted);">Mode:
+          <select id="modeSelect" style="width:auto;margin-left:6px;">
+            <option value="reversible">Reversible (for ChatGPT / Claude / Gemini)</option>
+            <option value="destructive">Destructive ([REDACTED:TYPE])</option>
+            <option value="partial">Partial Preview (TR33••••9012)</option>
+          </select>
+        </label>
+        <div class="chip-group">
+          <label class="chip"><input type="checkbox" class="cat-check" value="SECRET" checked /> Secrets</label>
+          <label class="chip"><input type="checkbox" class="cat-check" value="FINANCIAL" checked /> Financial</label>
+          <label class="chip"><input type="checkbox" class="cat-check" value="PII" checked /> PII</label>
+          <label class="chip"><input type="checkbox" class="cat-check" value="NETWORK" checked /> Network</label>
+          <label class="chip"><input type="checkbox" class="cat-check" value="CUSTOM" checked /> Custom</label>
+        </div>
+        <input id="vaultPass" type="password" placeholder="Optional vault passphrase (PBKDF2)" style="max-width:250px;" />
+        <button id="sampleBtn" class="btn btn-secondary">Load Sample</button>
+        <button id="redactBtn" class="btn">Mask / Redact</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">1. Original Sensitive Text / Code / Log</h2>
+            <span class="muted">Never leaves 127.0.0.1</span>
+          </div>
+          <textarea id="inputText" placeholder="Paste a contract, .env file, stack trace, SQL query, or customer email..."></textarea>
+          <div class="mt-16">
+            <label class="muted" style="display:block;margin-bottom:6px;">Custom Entities (one per line, e.g. <code>Acme Corp:COMPANY</code> or <code>Ahmet Yilmaz:PERSON</code>)</label>
+            <textarea id="customEntities" style="min-height:70px;" placeholder="Acme Corp:COMPANY&#10;Project Apollo:PROJECT"></textarea>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">2. Safe AI-Ready Output</h2>
+            <div class="row">
+              <button id="copyOutputBtn" class="btn btn-secondary">Copy Safe Text</button>
+            </div>
+          </div>
+          <textarea id="outputText" readonly placeholder="Masked output will appear here..."></textarea>
+          <div id="redactStats" class="stats-row"></div>
+          <div id="highlightBox" style="margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--border);font-family:var(--mono);font-size:0.82rem;white-space:pre-wrap;display:none;"></div>
+          <div id="sessionBanner" class="muted mt-16"></div>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-header">
+          <h2 class="card-title">3. Restore AI Reply Back to Real Values</h2>
+          <div class="row">
+            <input id="restoreSessionId" type="text" placeholder="Session ID (auto-filled)" style="width:260px;" />
+            <input id="restorePass" type="password" placeholder="Passphrase (if encrypted)" style="width:200px;" />
+            <button id="restoreBtn" class="btn">Restore Real Data</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <textarea id="aiReplyInput" style="min-height:140px;" placeholder="Paste the AI response containing [EMAIL_1], [IBAN_1], [COMPANY_1]..."></textarea>
+          <textarea id="restoredOutput" style="min-height:140px;" readonly placeholder="Restored response with your real values will appear here..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FILE & EXIF SCRUBBER -->
+    <section id="tab-files" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Document Redactor &amp; Image EXIF/GPS Scrubber</h2>
+          <span class="muted">Supports .docx, .xlsx, .pdf, .png, .jpg, .csv, .json, .env, .log, .txt</span>
+        </div>
+        <div class="row" style="margin-bottom:14px;">
+          <select id="fileModeSelect" style="width:auto;">
+            <option value="reversible">Reversible Masking (saves Session Vault)</option>
+            <option value="destructive">Destructive Redaction (permanent)</option>
+            <option value="partial">Partial Masking</option>
+          </select>
+          <label class="chip"><input type="checkbox" id="stripMetaCheck" checked /> Strip Hidden Metadata (EXIF / PDF / OOXML Author)</label>
+        </div>
+        <div id="dropzone" class="dropzone">
+          <input id="fileInput" type="file" style="display:none;" />
+          <p style="margin:0;font-weight:600;">Drop a file here or click to browse</p>
+          <p class="muted" style="margin:6px 0 0;">Processed 100% locally in memory &amp; temp dir — zero cloud uploads.</p>
+        </div>
+        <div id="fileReport" class="mt-16"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: VAULTS -->
+    <section id="tab-vaults" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Local Reversible Session Vaults (~/.cloakvault/vaults)</h2>
+          <div class="row">
+            <button id="refreshVaultsBtn" class="btn btn-secondary">Refresh</button>
+            <button id="purgeVaultsBtn" class="btn btn-danger">Purge All Vaults</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Session ID</th>
+              <th>Label</th>
+              <th>Entities</th>
+              <th>Encrypted</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="vaultTableBody">
+            <tr><td colspan="6" class="muted">No active vaults yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        $('tab-' + btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'vaults') loadVaults();
+      });
+    });
+
+    $('sampleBtn').addEventListener('click', () => {
+      $('inputText').value = [
+        'Customer: Acme Corp (Contact: ahmet.yilmaz@acmecorp.example, +90 532 555 44 33)',
+        'TCKN: 10000000146',
+        'IBAN: TR33 0006 1005 1978 6457 8413 26',
+        'DATABASE_URL=postgres://admin:S3cr3tP@ss99@10.24.18.9:5432/prod_db',
+        'OPENAI_API_KEY=sk-proj-abc1234567890XYZ9876543210abcdef',
+        'Please review this incident log and draft a client reply for Acme Corp.'
+      ].join('\n');
+      $('customEntities').value = 'Acme Corp:COMPANY';
+    });
+
+    function selectedCategories() {
+      return Array.from(document.querySelectorAll('.cat-check:checked')).map((el) => el.value);
+    }
+
+    $('redactBtn').addEventListener('click', async () => {
+      const res = await fetch('/api/redact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: $('inputText').value,
+          mode: $('modeSelect').value,
+          categories: selectedCategories(),
+          custom_entities: $('customEntities').value,
+          passphrase: $('vaultPass').value || null
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Redaction failed');
+        return;
+      }
+      $('outputText').value = data.output_text;
+      // Render color-highlighted token preview
+      const hl = $('highlightBox');
+      if (data.detection_count > 0) {
+        const escaped = data.output_text
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/(\[[A-Z0-9_:-]+\])/g, '<mark style="background:rgba(16,185,129,0.22);color:#6ee7b7;padding:1px 4px;border-radius:4px;">$1</mark>');
+        hl.innerHTML = escaped;
+        hl.style.display = 'block';
+      } else {
+        hl.style.display = 'none';
+      }
+      const stats = $('redactStats');
+      stats.innerHTML = '';
+      const timePill = document.createElement('span');
+      timePill.className = 'pill ok';
+      timePill.textContent = `${data.detection_count} findings · ${data.elapsed_ms} ms`;
+      stats.appendChild(timePill);
+      for (const [k, v] of Object.entries(data.summary_by_type || {})) {
+        const pill = document.createElement('span');
+        pill.className = 'pill warn';
+        pill.textContent = `${k}: ${v}`;
+        stats.appendChild(pill);
+      }
+      if (data.session_id) {
+        $('restoreSessionId').value = data.session_id;
+        $('restorePass').value = $('vaultPass').value;
+        $('sessionBanner').textContent = `Saved local session: ${data.session_id}${data.encrypted ? ' (Encrypted)' : ''}`;
+      } else {
+        $('sessionBanner').textContent = data.detection_count === 0 ? 'No sensitive entities detected.' : 'Destructive/partial mode — no vault saved.';
+      }
+    });
+
+    $('copyOutputBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText($('outputText').value);
+      $('copyOutputBtn').textContent = 'Copied!';
+      setTimeout(() => ($('copyOutputBtn').textContent = 'Copy Safe Text'), 1200);
+    });
+
+    $('restoreBtn').addEventListener('click', async () => {
+      const res = await fetch('/api/restore', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: $('aiReplyInput').value,
+          session_id: $('restoreSessionId').value,
+          passphrase: $('restorePass').value || null
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Restore failed');
+        return;
+      }
+      $('restoredOutput').value = data.restored_text;
+    });
+
+    // File Dropzone
+    const dropzone = $('dropzone');
+    const fileInput = $('fileInput');
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) processFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length) processFile(fileInput.files[0]);
+    });
+
+    async function processFile(file) {
+      $('fileReport').innerHTML = `<p class="muted">Processing <code>${file.name}</code> locally...</p>`;
+      const buf = await file.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      const b64 = btoa(binary);
+
+      const res = await fetch('/api/redact-file', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          filename: file.name,
+          content_base64: b64,
+          mode: $('fileModeSelect').value,
+          strip_metadata: $('stripMetaCheck').checked,
+          categories: selectedCategories(),
+          custom_entities: $('customEntities').value,
+          passphrase: $('vaultPass').value || null
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        $('fileReport').innerHTML = `<p style="color:var(--danger);">${data.error}</p>`;
+        return;
+      }
+
+      const raw = atob(data.content_base64);
+      const outArr = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) outArr[i] = raw.charCodeAt(i);
+      const blob = new Blob([outArr]);
+      const dlUrl = URL.createObjectURL(blob);
+
+      const metaHtml = (data.metadata_stripped || []).length
+        ? `<p class="muted">Metadata stripped: ${(data.metadata_stripped || []).map(m => `<code>${m}</code>`).join(', ')}</p>`
+        : '';
+      const notesHtml = (data.notes || []).length
+        ? `<p class="muted">${data.notes.join('<br/>')}</p>`
+        : '';
+      const sessionHtml = data.session_id
+        ? `<p class="muted">Reversible Vault Session: <code>${data.session_id}</code></p>`
+        : '';
+
+      $('fileReport').innerHTML = `
+        <div class="card" style="background:var(--bg);">
+          <div class="row" style="justify-content:space-between;">
+            <div>
+              <strong>${data.filename}</strong>
+              <span class="pill ok" style="margin-left:8px;">${data.detection_count} findings</span>
+            </div>
+            <a class="btn" href="${dlUrl}" download="${data.filename}" style="text-decoration:none;">Download Clean File</a>
+          </div>
+          ${sessionHtml}
+          ${metaHtml}
+          ${notesHtml}
+        </div>
+      `;
+    }
+
+    async function loadVaults() {
+      const res = await fetch('/api/vaults');
+      const data = await res.json();
+      const tbody = $('vaultTableBody');
+      tbody.innerHTML = '';
+      if (!data.sessions || !data.sessions.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="muted">No active vaults stored locally.</td></tr>';
+        return;
+      }
+      for (const s of data.sessions) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><code>${s.session_id}</code></td>
+          <td>${s.label || '-'}</td>
+          <td>${s.entity_count}</td>
+          <td>${s.encrypted ? '🔒 Yes' : 'Plain'}</td>
+          <td>${s.expired ? 'Expired' : 'Active'}</td>
+          <td>
+            <button class="btn btn-secondary use-btn" data-id="${s.session_id}">Use</button>
+            <button class="btn btn-danger del-btn" data-id="${s.session_id}">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+      tbody.querySelectorAll('.use-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          $('restoreSessionId').value = btn.dataset.id;
+          document.querySelector('[data-tab="shield"]').click();
+        });
+      });
+      tbody.querySelectorAll('.del-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          await fetch('/api/vaults/' + encodeURIComponent(btn.dataset.id), { method: 'DELETE' });
+          loadVaults();
+        });
+      });
+    }
+
+    $('refreshVaultsBtn').addEventListener('click', loadVaults);
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        $('redactBtn').click();
+      }
+    });
+    $('purgeVaultsBtn').addEventListener('click', async () => {
+      await fetch('/api/vaults/purge', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      loadVaults();
+    });
+  </script>
+</body>
+</html>
