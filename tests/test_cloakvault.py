@@ -3,11 +3,8 @@
 from __future__ import annotations
 
 import base64
-import json
 import tempfile
-import threading
 import unittest
-import urllib.request
 import zipfile
 from pathlib import Path
 
