@@ -1,222 +1,227 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CloakVault — 100% Local, Reversible AI Privacy Shield &amp; Document Redactor</title>
-  <meta name="description" content="Share PDFs, DOCX, logs, and configs with ChatGPT, Claude, or Gemini without leaking a single secret, IBAN, TCKN, or company name. 100% offline, reversible, open source." />
+  <title>CloakVault v2.0 — %100 Yerel AI Gizlilik Kalkanı, Canlı LLM Proxy &amp; Belge Redaksiyon Stüdyosu</title>
+  <meta name="description" content="0 MB VRAM, %100 çevrimdışı, tersine çevrilebilir AI gizlilik kalkanı, canlı OpenAI-uyumlu gizlilik proxy'si, SQLite FTS5 denetim günlüğü ve gerçek PDF/DOCX/EXIF redaksiyon stüdyosu." />
   <style>
     :root {
-      --bg: #080c11;
-      --surface: #111822;
-      --border: #223044;
-      --text: #e6edf3;
-      --muted: #8b9bb4;
-      --accent: #10b981;
-      --accent-2: #0ea5e9;
+      color-scheme: dark;
+      --bg: #080B10;
+      --surface: #111620;
+      --surface-2: #17202E;
+      --border: #233044;
+      --text: #EDF2F7;
+      --muted: #8B9CB5;
+      --accent: #10B981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --cyan: #38BDF8;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      background: radial-gradient(circle at 18% 10%, rgba(16,185,129,0.12), transparent 36%),
-                  radial-gradient(circle at 82% 15%, rgba(14,165,233,0.1), transparent 34%),
-                  var(--bg);
-      color: var(--text);
       font-family: var(--sans);
+      background:
+        radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.16), transparent 52%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.09), transparent 40%),
+        var(--bg);
+      color: var(--text);
       line-height: 1.6;
     }
-    .container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
     header {
-      padding: 18px 0;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 0; border-bottom: 1px solid var(--border); gap: 12px; flex-wrap: wrap;
     }
-    .brand { font-weight: 800; font-size: 1.15rem; text-decoration: none; color: var(--text); }
-    nav a {
-      color: var(--muted);
-      text-decoration: none;
-      margin-left: 18px;
-      font-size: 0.92rem;
-      font-weight: 600;
+    .brand { font-weight: 800; font-size: 1.18rem; display: flex; align-items: center; gap: 10px; }
+    .nav { display: flex; align-items: center; gap: 16px; font-weight: 600; font-size: 0.92rem; }
+    .lang-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 12px; border-radius: 8px; cursor: pointer; font-weight: 700;
     }
-    nav a:hover { color: var(--text); }
-    .hero { padding: 64px 0 42px; text-align: center; }
+    .hero { text-align: center; padding: 68px 0 42px; }
     .pill {
-      display: inline-block;
-      padding: 5px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(16,185,129,0.4);
-      background: rgba(16,185,129,0.1);
-      color: var(--accent);
-      font-size: 0.8rem;
-      font-weight: 700;
-      margin-bottom: 16px;
+      display: inline-block; padding: 5px 14px; border-radius: 999px;
+      background: var(--accent-soft); border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6EE7B7; font-size: 0.79rem; font-weight: 700; letter-spacing: 0.4px; margin-bottom: 18px;
     }
-    h1 {
-      font-size: clamp(2rem, 4.4vw, 3.2rem);
-      line-height: 1.14;
-      margin: 0 auto 16px;
-      max-width: 820px;
-      letter-spacing: -0.025em;
-    }
-    .sub {
-      color: var(--muted);
-      font-size: 1.08rem;
-      max-width: 700px;
-      margin: 0 auto 28px;
-    }
-    .cta-row {
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-bottom: 24px;
-    }
+    h1 { font-size: clamp(2rem, 4.8vw, 3.25rem); line-height: 1.12; margin-bottom: 18px; font-weight: 800; letter-spacing: -0.025em; }
+    .lead { max-width: 740px; margin: 0 auto 28px; color: var(--muted); font-size: 1.06rem; }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 20px; }
     .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 11px 18px;
-      border-radius: 10px;
-      font-weight: 700;
-      text-decoration: none;
-      font-size: 0.92rem;
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px;
+      border-radius: 10px; font-weight: 700; border: 1px solid var(--border);
+      background: var(--surface); cursor: pointer; color: var(--text); font-size: 0.92rem;
     }
-    .btn-primary { background: var(--accent); color: #04130d; }
-    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-    .cmd-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-family: var(--mono);
-      font-size: 0.88rem;
-      color: #a7f3d0;
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #04130D; border-color: #34D399; }
+    .cmd-pill {
+      display: inline-block; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 18px; font-family: var(--mono); font-size: 0.88rem; color: #6EE7B7;
     }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
-      margin: 36px 0;
+    .showcase { margin: 28px 0 48px; text-align: center; }
+    .showcase img { width: 100%; max-width: 980px; border-radius: 14px; border: 1px solid var(--border); box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
+    .playground {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin: 36px 0 52px;
     }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
+    .playground-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+    @media (max-width: 820px) { .playground-grid { grid-template-columns: 1fr; } }
+    textarea {
+      width: 100%; min-height: 160px; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-family: var(--mono); font-size: 0.84rem;
     }
-    .card h3 { margin: 0 0 8px; font-size: 1.02rem; }
-    .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
-    pre {
-      background: #06090e;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      overflow-x: auto;
-      font-family: var(--mono);
-      font-size: 0.84rem;
-      line-height: 1.55;
-      color: #cbd5e1;
-    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 36px 0 56px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
+    .card h3 { font-size: 1.04rem; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 0.91rem; }
     footer {
-      border-top: 1px solid var(--border);
-      padding: 26px 0 42px;
-      margin-top: 48px;
-      color: var(--muted);
-      font-size: 0.86rem;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
+      border-top: 1px solid var(--border); padding: 28px 0 42px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 0.88rem;
     }
-    footer a { color: var(--muted); text-decoration: none; }
-    footer a:hover { color: var(--text); }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="wrap">
     <header>
-      <a class="brand" href="/">🛡️ CloakVault</a>
-      <nav>
-        <a href="#features">Features</a>
-        <a href="#install">Install</a>
-        <a href="https://github.com/Andacbasaran/CloakVault">GitHub</a>
-        <a href="https://andacbasaran.com">andacbasaran.com</a>
-      </nav>
+      <div class="brand">🛡️ CloakVault v2.0</div>
+      <div class="nav">
+        <a href="#playground" data-tr="Canlı Demo" data-en="Live Demo">Canlı Demo</a>
+        <a href="#benchmarks" data-tr="Kıyaslamalar" data-en="Benchmarks">Kıyaslamalar</a>
+        <a href="https://github.com/Andacbasaran/CloakVault" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://andacbasaran.com" target="_blank" rel="noopener">Local Suite</a>
+        <button class="lang-btn" id="langToggle" type="button">EN</button>
+      </div>
     </header>
 
-    <section class="hero">
-      <span class="pill">100% Offline · Zero Core Dependencies · 0.14 ms P50</span>
-      <h1>Share Docs, Logs &amp; Contracts with Any AI — Without Leaking a Single Secret</h1>
-      <p class="sub">
-        CloakVault masks PII, IBANs, TCKNs, credit cards, API keys, and custom company names locally with deterministic placeholders — then restores the AI's reply back to real values in one command.
-      </p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="/downloads/CloakVault-macOS.tar.gz">Download macOS (arm64)</a>
-        <a class="btn btn-secondary" href="/downloads/CloakVault.exe">Download Windows x64</a>
-        <a class="btn btn-secondary" href="/downloads/CloakVault-Linux.tar.gz">Download Linux x86_64</a>
-        <a class="btn btn-secondary" href="https://github.com/Andacbasaran/CloakVault">Star on GitHub</a>
-      </div>
-      <div class="cmd-box">pip install "cloakvault[full]" &amp;&amp; cloakvault ui</div>
-    </section>
+    <main>
+      <section class="hero">
+        <div class="pill" data-tr="0 MB VRAM · SIFIR BAĞIMLILIK · 0.16 ms P50 · AIR-GAPPED" data-en="0 MB VRAM · ZERO CORE DEPS · 0.16 ms P50 · AIR-GAPPED">
+          0 MB VRAM · SIFIR BAĞIMLILIK · 0.16 ms P50 · AIR-GAPPED
+        </div>
+        <h1 data-tr="Sözleşme, Log ve Kodlarınızı Tek Bir Sır Sızdırmadan AI ile Paylaşın" data-en="Share Docs, Logs &amp; Code with Any AI — Without Leaking a Single Secret">
+          Sözleşme, Log ve Kodlarınızı Tek Bir Sır Sızdırmadan AI ile Paylaşın
+        </h1>
+        <p class="lead" data-tr="IBAN, TCKN, VKN, kredi kartı, API anahtarı ve şirket adlarını cihazınızda 0.16 ms içinde tersine çevrilebilir şekilde maskeleyin. Canlı OpenAI-uyumlu Gizlilik Proxy'si, SQLite WAL + FTS5 Denetim Günlüğü, Pano Koruması ve gerçek PDF/DOCX/EXIF redaksiyonu tek araçta." data-en="Reversibly mask IBANs, TCKNs, credit cards, API keys, and company names locally in 0.16 ms. Includes a Live OpenAI-Compatible Privacy Proxy, SQLite WAL + FTS5 Audit Log, Clipboard Guard, and true physical PDF/DOCX/EXIF redaction.">
+          IBAN, TCKN, VKN, kredi kartı, API anahtarı ve şirket adlarını cihazınızda 0.16 ms içinde tersine çevrilebilir şekilde maskeleyin. Canlı OpenAI-uyumlu Gizlilik Proxy'si, SQLite WAL + FTS5 Denetim Günlüğü, Pano Koruması ve gerçek PDF/DOCX/EXIF redaksiyonu tek araçta.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/downloads/CloakVault.exe">⬇️ Windows x64 (.exe)</a>
+          <a class="btn btn-primary" href="/downloads/CloakVault-macOS.tar.gz">⬇️ macOS Apple Silicon</a>
+          <a class="btn" href="/downloads/CloakVault-Linux.tar.gz">⬇️ Linux x86_64</a>
+          <a class="btn" href="https://github.com/Andacbasaran/CloakVault" target="_blank" rel="noopener">⭐ GitHub</a>
+        </div>
+        <div class="cmd-pill">pip install "cloakvault[full]" &amp;&amp; cloakvault ui</div>
+      </section>
 
-    <section id="features" class="grid-3">
-      <div class="card">
-        <h3>🔁 Reversible AI Masking</h3>
-        <p>Deterministic placeholders (<code>[COMPANY_1]</code>, <code>[IBAN_1]</code>, <code>[DB_URI_1]</code>) preserve full LLM context. Restore AI answers locally in 0.5 ms.</p>
-      </div>
-      <div class="card">
-        <h3>✅ Checksum-Verified Detectors</h3>
-        <p>Luhn credit card validation, ISO 13616 MOD-97 IBAN verification, 11-digit Turkish TCKN checksum, plus 15+ cloud &amp; AI secret patterns.</p>
-      </div>
-      <div class="card">
-        <h3>📄 True PDF, DOCX &amp; EXIF Scrubbing</h3>
-        <p>Destroys underlying PDF text layers via PyMuPDF, scrubs hidden OOXML author/company tags, and strips image EXIF/GPS metadata.</p>
-      </div>
-      <div class="card">
-        <h3>🔐 PBKDF2 Encrypted Local Vaults</h3>
-        <p>Pure-stdlib authenticated encryption (200k iterations), strict <code>0o600</code> permissions, and automatic TTL expiration.</p>
-      </div>
-      <div class="card">
-        <h3>🖥️ Air-Gapped Local Web Studio</h3>
-        <p>Run <code>cloakvault ui</code> for a zero-CDN drag-and-drop studio bound strictly to <code>127.0.0.1</code>.</p>
-      </div>
-      <div class="card">
-        <h3>🚦 CI / Pre-Commit Secret Gate</h3>
-        <p>Use <code>cloakvault scan --fail-on-findings</code> to block accidental secret leaks before commits or deploys.</p>
-      </div>
-    </section>
+      <section class="showcase">
+        <img src="/assets/ui_preview.png" alt="CloakVault Studio 2.0 Interface" />
+      </section>
 
-    <section id="install">
-      <pre># 1. Mask a contract or incident log before pasting into ChatGPT / Claude
-$ cloakvault redact incident.log -o incident.safe.log --entity "Acme Corp:COMPANY"
-Wrote incident.safe.log (7 findings, mode=reversible)
-Reversible session saved: cv_20261130_211041_cd1a60
+      <section id="playground" class="playground">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h2 style="font-size:1.25rem;" data-tr="⚡ Tarayıcı İçi Canlı Demo (%100 Client-Side)" data-en="⚡ Live In-Browser Demo (100% Client-Side)">⚡ Tarayıcı İçi Canlı Demo (%100 Client-Side)</h2>
+            <p style="color:var(--muted);font-size:0.88rem;" data-tr="Hiçbir veri sunucuya gönderilmez — doğrudan tarayıcınızda test edin." data-en="Zero server calls — test reversible masking directly inside your browser.">Hiçbir veri sunucuya gönderilmez — doğrudan tarayıcınızda test edin.</p>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button id="demoMaskBtn" class="btn btn-primary" type="button" data-tr="Maskele (AI İçin)" data-en="Mask for AI">Maskele (AI İçin)</button>
+            <button id="demoRestoreBtn" class="btn" type="button" data-tr="Geri Çevir (Restore)" data-en="Restore Real Data">Geri Çevir (Restore)</button>
+          </div>
+        </div>
+        <div class="playground-grid">
+          <textarea id="demoIn">Customer: Acme Corp (ahmet@acmecorp.example, +90 532 555 44 33)
+IBAN: TR33 0006 1005 1978 6457 8413 26
+OPENAI_API_KEY=sk-proj-abc1234567890XYZ9876543210abcdef
+DATABASE_URL=postgres://admin:S3cr3tP@ss99@10.24.18.9:5432/prod</textarea>
+          <textarea id="demoOut" readonly placeholder="Maskelenmiş çıktı burada görünecek..."></textarea>
+        </div>
+      </section>
 
-# 2. Restore the AI's reply back to your real values
-$ cloakvault restore ai_reply.md --session cv_20261130_211041_cd1a60 -o final_reply.md
-Restored 7 placeholders into final_reply.md
+      <section class="grid">
+        <article class="card">
+          <h3 data-tr="🔁 Tersine Çevrilebilir Maskeleme + AI Proxy" data-en="🔁 Reversible Masking + Live AI Proxy">🔁 Tersine Çevrilebilir Maskeleme + AI Proxy</h3>
+          <p data-tr="cloakvault proxy ile Cursor, Python OpenAI SDK ve tüm istemcilerden çıkan istekleri havada maskeleyip cevabı gerçek değerlere geri çevirin." data-en="Run cloakvault proxy so Cursor, Python OpenAI SDK, and any OpenAI-compatible client mask outgoing calls and restore replies in flight.">
+            cloakvault proxy ile Cursor, Python OpenAI SDK ve tüm istemcilerden çıkan istekleri havada maskeleyip cevabı gerçek değerlere geri çevirin.
+          </p>
+        </article>
+        <article class="card">
+          <h3 data-tr="✅ Algoritmik Doğrulamalı 30+ Dedektör" data-en="✅ 30+ Checksum-Verified &amp; Entropy Detectors">✅ Algoritmik Doğrulamalı 30+ Dedektör</h3>
+          <p data-tr="Luhn kredi kartı, ISO 13616 MOD-97 IBAN, 11 haneli TCKN, 10 haneli VKN, bulut tokenları ve Shannon entropi tarayıcısı." data-en="Luhn credit cards, ISO 13616 MOD-97 IBANs, Turkish TCKN &amp; VKN, cloud/AI tokens, and Shannon entropy fallback.">
+            Luhn kredi kartı, ISO 13616 MOD-97 IBAN, 11 haneli TCKN, 10 haneli VKN, bulut tokenları ve Shannon entropi tarayıcısı.
+          </p>
+        </article>
+        <article class="card">
+          <h3 data-tr="📄 Gerçek PDF, DOCX, XLSX &amp; EXIF Temizliği" data-en="📄 True PDF, DOCX, XLSX &amp; EXIF Scrubbing">📄 Gerçek PDF, DOCX, XLSX &amp; EXIF Temizliği</h3>
+          <p data-tr="PDF altındaki metin katmanını fiziksel olarak siler, DOCX/XLSX yazar bilgisini ve görsel EXIF/GPS verilerini yok eder." data-en="Physically destroys underlying PDF text via PyMuPDF, scrubs OOXML author/company tags, and strips image EXIF/GPS metadata.">
+            PDF altındaki metin katmanını fiziksel olarak siler, DOCX/XLSX yazar bilgisini ve görsel EXIF/GPS verilerini yok eder.
+          </p>
+        </article>
+        <article class="card">
+          <h3 data-tr="🗄️ SQLite WAL + FTS5 Denetim &amp; Şifreli Kasa" data-en="🗄️ SQLite WAL + FTS5 Audit &amp; PBKDF2 Vaults">🗄️ SQLite WAL + FTS5 Denetim &amp; Şifreli Kasa</h3>
+          <p data-tr="Türkçe karakter duyarsız FTS5 arama, 200.000 iterasyonlu PBKDF2-HMAC-SHA256 kasa şifreleme ve otomatik TTL süresi." data-en="Turkish diacritic-insensitive FTS5 audit search, 200k-iteration PBKDF2-HMAC-SHA256 vault encryption, and automatic TTL expiration.">
+            Türkçe karakter duyarsız FTS5 arama, 200.000 iterasyonlu PBKDF2-HMAC-SHA256 kasa şifreleme ve otomatik TTL süresi.
+          </p>
+        </article>
+      </section>
 
-# 3. Launch the 100% air-gapped Local Web Studio
-$ cloakvault ui</pre>
-    </section>
+      <section id="benchmarks" class="showcase">
+        <img src="/assets/benchmark_chart.png" alt="CloakVault v2.0 Performance Benchmarks" />
+      </section>
+    </main>
 
     <footer>
-      <span>CloakVault v1.0.0 · MIT License · Built by Andac Basaran</span>
-      <span>
-        <a href="https://github.com/Andacbasaran/CloakVault/releases/latest">Releases</a> ·
-        <a href="https://andacbasaran.com">Portfolio</a>
-      </span>
+      <span>CloakVault v2.0.0 · MIT License · Built by Andac Basaran</span>
+      <span><a href="https://github.com/Andacbasaran/CloakVault">GitHub</a> · <a href="https://andacbasaran.com">andacbasaran.com</a></span>
     </footer>
   </div>
+
+  <script>
+    let lang = 'tr';
+    document.getElementById('langToggle').addEventListener('click', () => {
+      lang = lang === 'tr' ? 'en' : 'tr';
+      document.getElementById('langToggle').textContent = lang === 'tr' ? 'EN' : 'TR';
+      document.querySelectorAll('[data-tr]').forEach((el) => {
+        el.textContent = el.getAttribute('data-' + lang);
+      });
+    });
+
+    let demoVault = {};
+    const demoPatterns = [
+      ['DB_URI', /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis):\/\/[^\s]+/g],
+      ['OPENAI_KEY', /\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\b/g],
+      ['IBAN', /\bTR\d{2}(?:[\s-]?\d{4}){5}[\s-]?\d{2}\b/g],
+      ['EMAIL', /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g],
+      ['PHONE', /\+90[\s.-]?\d{3}[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}/g],
+      ['COMPANY', /\bAcme Corp\b/g]
+    ];
+
+    function runDemoMask() {
+      demoVault = {};
+      const counters = {};
+      let text = document.getElementById('demoIn').value;
+      for (const [type, regex] of demoPatterns) {
+        text = text.replace(regex, (m) => {
+          counters[type] = (counters[type] || 0) + 1;
+          const token = `[${type}_${counters[type]}]`;
+          demoVault[token] = m;
+          return token;
+        });
+      }
+      document.getElementById('demoOut').value = text;
+    }
+
+    document.getElementById('demoMaskBtn').addEventListener('click', runDemoMask);
+    document.getElementById('demoRestoreBtn').addEventListener('click', () => {
+      let text = document.getElementById('demoOut').value;
+      for (const [token, val] of Object.entries(demoVault)) {
+        text = text.split(token).join(val);
+      }
+      document.getElementById('demoOut').value = text;
+    });
+    runDemoMask();
+  </script>
 </body>
 </html>

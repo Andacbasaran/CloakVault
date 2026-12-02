@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cloakvault"
-version = "1.0.0"
+version = "2.0.0"
 description = "100% local, reversible AI privacy shield & true document/metadata redactor (CLI + Local Web Studio). Share PDFs, DOCX, logs, configs, and screenshots with any AI without leaking secrets or PII."
 readme = "README.md"
 license = { file = "LICENSE" }

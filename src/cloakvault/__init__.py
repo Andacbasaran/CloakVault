@@ -4,7 +4,7 @@ from .detectors import Detection, DetectorConfig, scan_text
 from .engine import RedactionEngine, RedactionMode, RedactionResult
 from .vault import SessionVault, VaultStore
 
-__version__ = "1.0.0"
+__version__ = "2.0.0"
 
 __all__ = [
     "__version__",

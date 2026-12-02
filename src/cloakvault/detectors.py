@@ -144,6 +144,22 @@ def verify_jwt(raw: str) -> bool:
     return parts[0].startswith("eyJ") and len(parts[1]) >= 8 and len(parts[2]) >= 8
 
 
+def verify_turkish_vkn(raw: str) -> bool:
+    """Validate a 10-digit Turkish Tax Identification Number (Vergi Kimlik No)."""
+    digits = [int(c) for c in raw if c.isdigit()]
+    if len(digits) != 10:
+        return False
+    total = 0
+    for i in range(9):
+        tmp = (digits[i] + (9 - i)) % 10
+        val = (tmp * (2 ** (9 - i))) % 9
+        if tmp != 0 and val == 0:
+            val = 9
+        total += val
+    check = (10 - (total % 10)) % 10
+    return check == digits[9]
+
+
 def shannon_entropy(text: str) -> float:
     """Compute Shannon entropy in bits per character."""
     if not text:
@@ -366,6 +382,15 @@ _RULES: tuple[_PatternRule, ...] = (
         validator=verify_tckn,
     ),
     _PatternRule(
+        entity_type="TURKISH_VKN",
+        category="FINANCIAL",
+        pattern=re.compile(r"(?i)(?:vkn|vergi\s*(?:no|numarası|kimlik)?)\s*[:=#-]?\s*(\d{10})\b"),
+        confidence=0.94,
+        priority=85,
+        group=1,
+        validator=verify_turkish_vkn,
+    ),
+    _PatternRule(
         entity_type="US_SSN",
         category="PII",
         pattern=re.compile(r"\b(?!000|666|9\d\d)\d{3}-(?!00)\d{2}-(?!0000)\d{4}\b"),
@@ -522,5 +547,28 @@ def scan_text(text: str, config: Optional[DetectorConfig] = None) -> list[Detect
                     priority=rule.priority,
                 )
             )
+
+    # High-entropy secret assignment fallback (catches unknown custom keys/tokens)
+    if "SECRET" in cfg.enabled_categories and "HIGH_ENTROPY_SECRET" not in cfg.disabled_types:
+        assign_re = re.compile(
+            r"(?im)\b[A-Za-z0-9_]*(?:key|secret|token|auth|credential|passwd|password|apikey)[A-Za-z0-9_]*[\"']?\s*[:=]\s*[\"']([A-Za-z0-9+/=._-]{20,128})[\"']"
+        )
+        for match in assign_re.finditer(text):
+            val = match.group(1)
+            if _turkish_fold_lower(val) in allowlist_folded:
+                continue
+            if len(val) >= cfg.min_entropy_length and shannon_entropy(val) >= cfg.min_entropy_score:
+                raw_detections.append(
+                    Detection(
+                        entity_type="HIGH_ENTROPY_SECRET",
+                        category="SECRET",
+                        value=val,
+                        start=match.start(1),
+                        end=match.end(1),
+                        confidence=0.87,
+                        detector="entropy:shannon",
+                        priority=84,
+                    )
+                )
 
     return _resolve_overlaps(raw_detections)

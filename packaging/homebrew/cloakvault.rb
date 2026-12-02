@@ -8,7 +8,7 @@
 class Cloakvault < Formula
   desc "100% local, reversible AI privacy shield & true document/metadata redactor"
   homepage "https://cloakvault.andacbasaran.com"
-  version "1.0.0"
+  version "2.0.0"
   license "MIT"
 
   on_macos do

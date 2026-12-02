@@ -1,11 +1,11 @@
 {
-  "version": "1.0.0",
-  "description": "100% local, reversible AI privacy shield & true document/metadata redactor (CLI + Local Web Studio).",
+  "version": "2.0.0",
+  "description": "100% local, reversible AI privacy shield, live LLM proxy & true document/metadata redactor (CLI + Studio 2.0).",
   "homepage": "https://cloakvault.andacbasaran.com",
   "license": "MIT",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/Andacbasaran/CloakVault/releases/download/v1.0.0/CloakVault-v1.0.0-Windows-x64.zip",
+      "url": "https://github.com/Andacbasaran/CloakVault/releases/download/v2.0.0/CloakVault-v2.0.0-Windows-x64.zip",
       "hash": "REPLACE_WITH_SHA256_FROM_RELEASE_SHA256SUMS_TXT"
     }
   },

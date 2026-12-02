@@ -3,28 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CloakVault Studio — 100% Local AI Privacy Shield</title>
+  <title>CloakVault Studio 2.0 — 100% Local AI Privacy Shield</title>
   <style>
     :root {
-      --bg: #0b0f14;
-      --surface: #121821;
-      --surface-2: #18212d;
-      --border: #243042;
-      --text: #e6edf3;
-      --muted: #8b9bb4;
+      color-scheme: dark;
+      --bg: #080b10;
+      --surface: #111620;
+      --surface-2: #17202e;
+      --border: #233044;
+      --text: #edf2f7;
+      --muted: #8b9cb5;
       --accent: #10b981;
       --accent-hover: #059669;
+      --cyan: #38bdf8;
       --warn: #f59e0b;
       --danger: #ef4444;
-      --info: #38bdf8;
       --radius: 12px;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: var(--bg);
+      background: radial-gradient(circle at 12% 0%, rgba(16,185,129,0.09), transparent 40%), var(--bg);
       color: var(--text);
       font-family: var(--sans);
       line-height: 1.5;
@@ -32,216 +33,93 @@
     }
     header {
       border-bottom: 1px solid var(--border);
-      background: rgba(18, 24, 33, 0.92);
+      background: rgba(17, 22, 32, 0.94);
       position: sticky;
       top: 0;
       z-index: 20;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
     }
     .header-inner {
-      max-width: 1240px;
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 14px 20px;
+      padding: 12px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.08rem;
-      letter-spacing: -0.01em;
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.08rem; }
+    .badge-air {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+      background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); color: var(--accent);
     }
-    .shield-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: var(--accent);
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-    }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .tab-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.88rem;
-      transition: all 0.15s ease;
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      padding: 7px 13px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.84rem;
     }
     .tab-btn.active, .tab-btn:hover {
-      color: var(--text);
-      border-color: var(--accent);
-      background: rgba(16, 185, 129, 0.1);
+      color: var(--text); border-color: var(--accent); background: rgba(16,185,129,0.12);
     }
-    main {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 22px 20px 48px;
-    }
+    main { max-width: 1320px; margin: 0 auto; padding: 20px 20px 48px; }
     .panel { display: none; }
     .panel.active { display: block; }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-    }
-    @media (max-width: 900px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px;
     }
+    .stat-card .lbl { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-card .val { font-size: 1.45rem; font-weight: 800; margin-top: 4px; }
     .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;
     }
-    .card-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin: 0;
-    }
+    .card-title { font-size: 0.94rem; font-weight: 700; margin: 0; }
     textarea, input[type="text"], input[type="password"], select {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-family: var(--mono);
-      font-size: 0.86rem;
-      outline: none;
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px; font-family: var(--mono); font-size: 0.84rem; outline: none;
     }
-    textarea:focus, input:focus, select:focus {
-      border-color: var(--accent);
-    }
-    textarea {
-      min-height: 230px;
-      resize: vertical;
-    }
+    textarea:focus, input:focus, select:focus { border-color: var(--accent); }
+    textarea { min-height: 220px; resize: vertical; }
     .controls-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 16px;
-    }
-    .chip-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px;
     }
     .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-size: 0.8rem;
-      cursor: pointer;
-      user-select: none;
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border); font-size: 0.79rem; cursor: pointer; user-select: none;
     }
     .btn {
-      background: var(--accent);
-      color: #04130d;
-      border: none;
-      border-radius: 8px;
-      padding: 9px 15px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-      transition: background 0.15s ease;
+      background: var(--accent); color: #04130d; border: none; border-radius: 8px;
+      padding: 8px 14px; font-weight: 700; font-size: 0.85rem; cursor: pointer;
     }
     .btn:hover { background: var(--accent-hover); }
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-secondary:hover { background: #223042; }
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.15);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-    }
-    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
-    .stats-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: #212e42; }
+    .btn-danger { background: rgba(239,68,68,0.14); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+    .stats-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
     .pill {
-      padding: 3px 9px;
-      border-radius: 6px;
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      color: var(--info);
+      padding: 3px 9px; border-radius: 6px; font-family: var(--mono); font-size: 0.75rem;
+      background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3); color: var(--cyan);
     }
-    .pill.warn {
-      background: rgba(245, 158, 11, 0.12);
-      border-color: rgba(245, 158, 11, 0.3);
-      color: var(--warn);
-    }
-    .pill.ok {
-      background: rgba(16, 185, 129, 0.12);
-      border-color: rgba(16, 185, 129, 0.3);
-      color: var(--accent);
-    }
+    .pill.warn { background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.3); color: var(--warn); }
+    .pill.ok { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.3); color: var(--accent); }
     .dropzone {
-      border: 2px dashed var(--border);
-      border-radius: var(--radius);
-      padding: 36px 20px;
-      text-align: center;
-      cursor: pointer;
-      background: rgba(24, 33, 45, 0.45);
-      transition: border-color 0.15s ease, background 0.15s ease;
+      border: 2px dashed var(--border); border-radius: var(--radius); padding: 38px 20px; text-align: center;
+      cursor: pointer; background: rgba(23, 32, 46, 0.45);
     }
-    .dropzone.dragover {
-      border-color: var(--accent);
-      background: rgba(16, 185, 129, 0.08);
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
-    }
-    th, td {
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-    }
+    .dropzone.dragover { border-color: var(--accent); background: rgba(16,185,129,0.08); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-weight: 600; }
-    .muted { color: var(--muted); font-size: 0.84rem; }
+    pre {
+      background: #06090e; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 0.82rem; color: #cbd5e1;
+    }
+    .muted { color: var(--muted); font-size: 0.83rem; }
     .mt-16 { margin-top: 16px; }
     .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   </style>
@@ -250,13 +128,16 @@
   <header>
     <div class="header-inner">
       <div class="brand">
-        <span>🛡️ CloakVault Studio</span>
-        <span class="shield-badge">● 100% Local · 0 Network Calls</span>
+        <span>🛡️ CloakVault Studio 2.0</span>
+        <span class="badge-air" data-en="● AIR-GAPPED · 0 MB VRAM · 127.0.0.1" data-tr="● ÇEVRİMDIŞI · 0 MB VRAM · 127.0.0.1">● AIR-GAPPED · 0 MB VRAM · 127.0.0.1</span>
       </div>
       <div class="tabs">
-        <button class="tab-btn active" data-tab="shield">AI Shield (Mask &amp; Restore)</button>
-        <button class="tab-btn" data-tab="files">Document &amp; EXIF Scrubber</button>
-        <button class="tab-btn" data-tab="vaults">Local Vaults</button>
+        <button class="tab-btn active" data-tab="shield" data-en="AI Shield" data-tr="AI Kalkanı">AI Shield</button>
+        <button class="tab-btn" data-tab="files" data-en="Docs & EXIF" data-tr="Belge & EXIF">Docs &amp; EXIF</button>
+        <button class="tab-btn" data-tab="audit" data-en="Audit (FTS5)" data-tr="Denetim (FTS5)">Audit (FTS5)</button>
+        <button class="tab-btn" data-tab="vaults" data-en="Vaults" data-tr="Kasalar">Vaults</button>
+        <button class="tab-btn" data-tab="proxy" data-en="AI Proxy & System" data-tr="AI Proxy & Sistem">AI Proxy &amp; System</button>
+        <button class="tab-btn" id="langBtn" type="button">TR</button>
       </div>
     </div>
   </header>
@@ -265,23 +146,19 @@
     <!-- TAB 1: AI SHIELD -->
     <section id="tab-shield" class="panel active">
       <div class="controls-bar">
-        <label style="font-size:0.84rem;color:var(--muted);">Mode:
-          <select id="modeSelect" style="width:auto;margin-left:6px;">
-            <option value="reversible">Reversible (for ChatGPT / Claude / Gemini)</option>
-            <option value="destructive">Destructive ([REDACTED:TYPE])</option>
-            <option value="partial">Partial Preview (TR33••••9012)</option>
-          </select>
-        </label>
-        <div class="chip-group">
-          <label class="chip"><input type="checkbox" class="cat-check" value="SECRET" checked /> Secrets</label>
-          <label class="chip"><input type="checkbox" class="cat-check" value="FINANCIAL" checked /> Financial</label>
-          <label class="chip"><input type="checkbox" class="cat-check" value="PII" checked /> PII</label>
-          <label class="chip"><input type="checkbox" class="cat-check" value="NETWORK" checked /> Network</label>
-          <label class="chip"><input type="checkbox" class="cat-check" value="CUSTOM" checked /> Custom</label>
-        </div>
-        <input id="vaultPass" type="password" placeholder="Optional vault passphrase (PBKDF2)" style="max-width:250px;" />
+        <select id="modeSelect" style="width:auto;">
+          <option value="reversible">Reversible (ChatGPT / Claude / Gemini)</option>
+          <option value="destructive">Destructive ([REDACTED:TYPE])</option>
+          <option value="partial">Partial Preview (TR33••••9012)</option>
+        </select>
+        <label class="chip"><input type="checkbox" class="cat-check" value="SECRET" checked /> Secrets</label>
+        <label class="chip"><input type="checkbox" class="cat-check" value="FINANCIAL" checked /> Financial</label>
+        <label class="chip"><input type="checkbox" class="cat-check" value="PII" checked /> PII</label>
+        <label class="chip"><input type="checkbox" class="cat-check" value="NETWORK" checked /> Network</label>
+        <label class="chip"><input type="checkbox" class="cat-check" value="CUSTOM" checked /> Custom</label>
+        <input id="vaultPass" type="password" placeholder="Optional PBKDF2 passphrase" style="max-width:220px;" />
         <button id="sampleBtn" class="btn btn-secondary">Load Sample</button>
-        <button id="redactBtn" class="btn">Mask / Redact</button>
+        <button id="redactBtn" class="btn">Mask / Redact (⌘↵)</button>
       </div>
 
       <div class="grid-2">
@@ -292,21 +169,19 @@
           </div>
           <textarea id="inputText" placeholder="Paste a contract, .env file, stack trace, SQL query, or customer email..."></textarea>
           <div class="mt-16">
-            <label class="muted" style="display:block;margin-bottom:6px;">Custom Entities (one per line, e.g. <code>Acme Corp:COMPANY</code> or <code>Ahmet Yilmaz:PERSON</code>)</label>
-            <textarea id="customEntities" style="min-height:70px;" placeholder="Acme Corp:COMPANY&#10;Project Apollo:PROJECT"></textarea>
+            <label class="muted" style="display:block;margin-bottom:6px;">Custom Entities (e.g. <code>Acme Corp:COMPANY</code>)</label>
+            <textarea id="customEntities" style="min-height:64px;" placeholder="Acme Corp:COMPANY&#10;Project Apollo:PROJECT"></textarea>
           </div>
         </div>
 
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">2. Safe AI-Ready Output</h2>
-            <div class="row">
-              <button id="copyOutputBtn" class="btn btn-secondary">Copy Safe Text</button>
-            </div>
+            <button id="copyOutputBtn" class="btn btn-secondary">Copy Safe Text</button>
           </div>
           <textarea id="outputText" readonly placeholder="Masked output will appear here..."></textarea>
           <div id="redactStats" class="stats-row"></div>
-          <div id="highlightBox" style="margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--border);font-family:var(--mono);font-size:0.82rem;white-space:pre-wrap;display:none;"></div>
+          <div id="highlightBox" style="margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--border);font-family:var(--mono);font-size:0.8rem;white-space:pre-wrap;display:none;"></div>
           <div id="sessionBanner" class="muted mt-16"></div>
         </div>
       </div>
@@ -315,24 +190,24 @@
         <div class="card-header">
           <h2 class="card-title">3. Restore AI Reply Back to Real Values</h2>
           <div class="row">
-            <input id="restoreSessionId" type="text" placeholder="Session ID (auto-filled)" style="width:260px;" />
-            <input id="restorePass" type="password" placeholder="Passphrase (if encrypted)" style="width:200px;" />
+            <input id="restoreSessionId" type="text" placeholder="Session ID (auto-filled)" style="width:250px;" />
+            <input id="restorePass" type="password" placeholder="Passphrase (if encrypted)" style="width:190px;" />
             <button id="restoreBtn" class="btn">Restore Real Data</button>
           </div>
         </div>
         <div class="grid-2">
-          <textarea id="aiReplyInput" style="min-height:140px;" placeholder="Paste the AI response containing [EMAIL_1], [IBAN_1], [COMPANY_1]..."></textarea>
-          <textarea id="restoredOutput" style="min-height:140px;" readonly placeholder="Restored response with your real values will appear here..."></textarea>
+          <textarea id="aiReplyInput" style="min-height:130px;" placeholder="Paste AI response containing [EMAIL_1], [IBAN_1], [COMPANY_1]..."></textarea>
+          <textarea id="restoredOutput" style="min-height:130px;" readonly placeholder="Restored response with your real values will appear here..."></textarea>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: FILE & EXIF SCRUBBER -->
+    <!-- TAB 2: DOCS & EXIF -->
     <section id="tab-files" class="panel">
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">Document Redactor &amp; Image EXIF/GPS Scrubber</h2>
-          <span class="muted">Supports .docx, .xlsx, .pdf, .png, .jpg, .csv, .json, .env, .log, .txt</span>
+          <span class="muted">.docx · .xlsx · .pdf · .png · .jpg · .webp · .csv · .json · .env · .log</span>
         </div>
         <div class="row" style="margin-bottom:14px;">
           <select id="fileModeSelect" style="width:auto;">
@@ -340,63 +215,106 @@
             <option value="destructive">Destructive Redaction (permanent)</option>
             <option value="partial">Partial Masking</option>
           </select>
-          <label class="chip"><input type="checkbox" id="stripMetaCheck" checked /> Strip Hidden Metadata (EXIF / PDF / OOXML Author)</label>
+          <label class="chip"><input type="checkbox" id="stripMetaCheck" checked /> Strip Hidden Metadata (EXIF / PDF / OOXML)</label>
         </div>
         <div id="dropzone" class="dropzone">
           <input id="fileInput" type="file" style="display:none;" />
-          <p style="margin:0;font-weight:600;">Drop a file here or click to browse</p>
-          <p class="muted" style="margin:6px 0 0;">Processed 100% locally in memory &amp; temp dir — zero cloud uploads.</p>
+          <p style="margin:0;font-weight:700;">Drop a file here or click to browse</p>
+          <p class="muted" style="margin:6px 0 0;">Processed 100% locally — zero cloud uploads.</p>
         </div>
         <div id="fileReport" class="mt-16"></div>
       </div>
     </section>
 
-    <!-- TAB 3: VAULTS -->
-    <section id="tab-vaults" class="panel">
+    <!-- TAB 3: SQLITE WAL + FTS5 AUDIT LOG -->
+    <section id="tab-audit" class="panel">
+      <div class="grid-4" id="auditStatsCards">
+        <div class="card stat-card"><div class="lbl">Audit Events</div><div class="val" id="stEvents">0</div></div>
+        <div class="card stat-card"><div class="lbl">Total Findings Blocked</div><div class="val" id="stFindings">0</div></div>
+        <div class="card stat-card"><div class="lbl">Avg Mask Latency</div><div class="val" id="stLatency">0 ms</div></div>
+        <div class="card stat-card"><div class="lbl">Index Engine</div><div class="val" style="font-size:1.1rem;color:var(--accent);">SQLite WAL + FTS5</div></div>
+      </div>
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">Local Reversible Session Vaults (~/.cloakvault/vaults)</h2>
+          <h2 class="card-title">Local Privacy Audit Log (Turkish Diacritic-Insensitive FTS5)</h2>
           <div class="row">
-            <button id="refreshVaultsBtn" class="btn btn-secondary">Refresh</button>
-            <button id="purgeVaultsBtn" class="btn btn-danger">Purge All Vaults</button>
+            <input id="auditQuery" type="text" placeholder="Search source, session, entity type..." style="width:280px;" />
+            <button id="auditSearchBtn" class="btn btn-secondary">Search</button>
           </div>
         </div>
         <table>
-          <thead>
-            <tr>
-              <th>Session ID</th>
-              <th>Label</th>
-              <th>Entities</th>
-              <th>Encrypted</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="vaultTableBody">
-            <tr><td colspan="6" class="muted">No active vaults yet.</td></tr>
-          </tbody>
+          <thead><tr><th>ID</th><th>Source</th><th>Action / Mode</th><th>Findings</th><th>Latency</th><th>Session</th></tr></thead>
+          <tbody id="auditTableBody"><tr><td colspan="6" class="muted">No audit events recorded yet.</td></tr></tbody>
         </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: VAULTS -->
+    <section id="tab-vaults" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Local Reversible Session Vaults (~/.cloakvault/vaults · 0o600)</h2>
+          <div class="row">
+            <button id="refreshVaultsBtn" class="btn btn-secondary">Refresh</button>
+            <button id="purgeVaultsBtn" class="btn btn-danger">Purge All</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Session ID</th><th>Label</th><th>Entities</th><th>Encrypted</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="vaultTableBody"><tr><td colspan="6" class="muted">No active vaults yet.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: AI PROXY & HARDWARE TELEMETRY -->
+    <section id="tab-proxy" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Live OpenAI-Compatible Privacy Proxy</h2></div>
+          <p class="muted">Intercept outgoing LLM API calls on <code>127.0.0.1:8788</code>, mask secrets/PII in flight, and transparently restore placeholders in the model's reply:</p>
+          <pre># 1. Launch CloakVault Privacy Proxy
+cloakvault proxy --upstream https://api.openai.com --port 8788
+
+# 2. Point Python SDK / Cursor / Continue to 127.0.0.1:8788
+from openai import OpenAI
+client = OpenAI(base_url="http://127.0.0.1:8788/v1")</pre>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Hardware &amp; Privacy Telemetry</h2></div>
+          <pre id="telemetryPre">Loading telemetry...</pre>
+        </div>
       </div>
     </section>
   </main>
 
   <script>
     const $ = (id) => document.getElementById(id);
+    let currentLang = 'en';
 
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
+    $('langBtn').addEventListener('click', () => {
+      currentLang = currentLang === 'en' ? 'tr' : 'en';
+      $('langBtn').textContent = currentLang === 'en' ? 'TR' : 'EN';
+      document.querySelectorAll('[data-en]').forEach((el) => {
+        el.textContent = el.getAttribute('data-' + currentLang);
+      });
+    });
+
+    document.querySelectorAll('.tab-btn[data-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-btn[data-tab]').forEach((b) => b.classList.remove('active'));
         document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
         btn.classList.add('active');
         $('tab-' + btn.dataset.tab).classList.add('active');
         if (btn.dataset.tab === 'vaults') loadVaults();
+        if (btn.dataset.tab === 'audit') loadAudit();
+        if (btn.dataset.tab === 'proxy') loadTelemetry();
       });
     });
 
     $('sampleBtn').addEventListener('click', () => {
       $('inputText').value = [
         'Customer: Acme Corp (Contact: ahmet.yilmaz@acmecorp.example, +90 532 555 44 33)',
-        'TCKN: 10000000146',
+        'TCKN: 10000000146 | VKN: 1234567890',
         'IBAN: TR33 0006 1005 1978 6457 8413 26',
         'DATABASE_URL=postgres://admin:S3cr3tP@ss99@10.24.18.9:5432/prod_db',
         'OPENAI_API_KEY=sk-proj-abc1234567890XYZ9876543210abcdef',
@@ -422,12 +340,9 @@
         })
       });
       const data = await res.json();
-      if (!res.ok) {
-        alert(data.error || 'Redaction failed');
-        return;
-      }
+      if (!res.ok) return alert(data.error || 'Redaction failed');
       $('outputText').value = data.output_text;
-      // Render color-highlighted token preview
+
       const hl = $('highlightBox');
       if (data.detection_count > 0) {
         const escaped = data.output_text
@@ -438,6 +353,7 @@
       } else {
         hl.style.display = 'none';
       }
+
       const stats = $('redactStats');
       stats.innerHTML = '';
       const timePill = document.createElement('span');
@@ -453,9 +369,9 @@
       if (data.session_id) {
         $('restoreSessionId').value = data.session_id;
         $('restorePass').value = $('vaultPass').value;
-        $('sessionBanner').textContent = `Saved local session: ${data.session_id}${data.encrypted ? ' (Encrypted)' : ''}`;
+        $('sessionBanner').textContent = `Saved local session: ${data.session_id}${data.encrypted ? ' (PBKDF2 Encrypted)' : ''}`;
       } else {
-        $('sessionBanner').textContent = data.detection_count === 0 ? 'No sensitive entities detected.' : 'Destructive/partial mode — no vault saved.';
+        $('sessionBanner').textContent = data.detection_count === 0 ? 'No sensitive entities detected.' : 'Irreversible mode — no vault saved.';
       }
     });
 
@@ -476,42 +392,32 @@
         })
       });
       const data = await res.json();
-      if (!res.ok) {
-        alert(data.error || 'Restore failed');
-        return;
-      }
+      if (!res.ok) return alert(data.error || 'Restore failed');
       $('restoredOutput').value = data.restored_text;
     });
 
-    // File Dropzone
     const dropzone = $('dropzone');
     const fileInput = $('fileInput');
     dropzone.addEventListener('click', () => fileInput.click());
     dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
     dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
     dropzone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      dropzone.classList.remove('dragover');
+      e.preventDefault(); dropzone.classList.remove('dragover');
       if (e.dataTransfer.files.length) processFile(e.dataTransfer.files[0]);
     });
-    fileInput.addEventListener('change', () => {
-      if (fileInput.files.length) processFile(fileInput.files[0]);
-    });
+    fileInput.addEventListener('change', () => { if (fileInput.files.length) processFile(fileInput.files[0]); });
 
     async function processFile(file) {
       $('fileReport').innerHTML = `<p class="muted">Processing <code>${file.name}</code> locally...</p>`;
-      const buf = await file.arrayBuffer();
-      const bytes = new Uint8Array(buf);
+      const bytes = new Uint8Array(await file.arrayBuffer());
       let binary = '';
       for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-      const b64 = btoa(binary);
-
       const res = await fetch('/api/redact-file', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           filename: file.name,
-          content_base64: b64,
+          content_base64: btoa(binary),
           mode: $('fileModeSelect').value,
           strip_metadata: $('stripMetaCheck').checked,
           categories: selectedCategories(),
@@ -520,41 +426,42 @@
         })
       });
       const data = await res.json();
-      if (!res.ok) {
-        $('fileReport').innerHTML = `<p style="color:var(--danger);">${data.error}</p>`;
-        return;
-      }
-
+      if (!res.ok) return ($('fileReport').innerHTML = `<p style="color:var(--danger);">${data.error}</p>`);
       const raw = atob(data.content_base64);
       const outArr = new Uint8Array(raw.length);
       for (let i = 0; i < raw.length; i++) outArr[i] = raw.charCodeAt(i);
-      const blob = new Blob([outArr]);
-      const dlUrl = URL.createObjectURL(blob);
-
-      const metaHtml = (data.metadata_stripped || []).length
-        ? `<p class="muted">Metadata stripped: ${(data.metadata_stripped || []).map(m => `<code>${m}</code>`).join(', ')}</p>`
-        : '';
-      const notesHtml = (data.notes || []).length
-        ? `<p class="muted">${data.notes.join('<br/>')}</p>`
-        : '';
-      const sessionHtml = data.session_id
-        ? `<p class="muted">Reversible Vault Session: <code>${data.session_id}</code></p>`
-        : '';
-
+      const dlUrl = URL.createObjectURL(new Blob([outArr]));
       $('fileReport').innerHTML = `
         <div class="card" style="background:var(--bg);">
           <div class="row" style="justify-content:space-between;">
-            <div>
-              <strong>${data.filename}</strong>
-              <span class="pill ok" style="margin-left:8px;">${data.detection_count} findings</span>
-            </div>
+            <div><strong>${data.filename}</strong> <span class="pill ok">${data.detection_count} findings</span></div>
             <a class="btn" href="${dlUrl}" download="${data.filename}" style="text-decoration:none;">Download Clean File</a>
           </div>
-          ${sessionHtml}
-          ${metaHtml}
-          ${notesHtml}
-        </div>
-      `;
+          ${data.session_id ? `<p class="muted">Session: <code>${data.session_id}</code></p>` : ''}
+          ${(data.metadata_stripped || []).length ? `<p class="muted">Metadata stripped: ${data.metadata_stripped.join(', ')}</p>` : ''}
+        </div>`;
+    }
+
+    async function loadAudit() {
+      const q = encodeURIComponent($('auditQuery').value || '');
+      const res = await fetch('/api/audit?q=' + q);
+      const data = await res.json();
+      if (data.stats) {
+        $('stEvents').textContent = data.stats.total_events;
+        $('stFindings').textContent = data.stats.total_findings;
+        $('stLatency').textContent = `${data.stats.avg_elapsed_ms} ms`;
+      }
+      const tbody = $('auditTableBody');
+      tbody.innerHTML = '';
+      if (!data.events || !data.events.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="muted">No matching audit events.</td></tr>';
+        return;
+      }
+      for (const e of data.events) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>#${e.id}</td><td><code>${e.source}</code></td><td>${e.action} / ${e.mode}</td><td><span class="pill warn">${e.finding_count}</span></td><td>${e.elapsed_ms} ms</td><td><code>${e.session_id || '-'}</code></td>`;
+        tbody.appendChild(tr);
+      }
     }
 
     async function loadVaults() {
@@ -569,42 +476,36 @@
       for (const s of data.sessions) {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><code>${s.session_id}</code></td>
-          <td>${s.label || '-'}</td>
-          <td>${s.entity_count}</td>
-          <td>${s.encrypted ? '🔒 Yes' : 'Plain'}</td>
-          <td>${s.expired ? 'Expired' : 'Active'}</td>
-          <td>
-            <button class="btn btn-secondary use-btn" data-id="${s.session_id}">Use</button>
-            <button class="btn btn-danger del-btn" data-id="${s.session_id}">Delete</button>
-          </td>
-        `;
+          <td><code>${s.session_id}</code></td><td>${s.label || '-'}</td><td>${s.entity_count}</td>
+          <td>${s.encrypted ? '🔒 Yes' : 'Plain'}</td><td>${s.expired ? 'Expired' : 'Active'}</td>
+          <td><button class="btn btn-secondary use-btn" data-id="${s.session_id}">Use</button> <button class="btn btn-danger del-btn" data-id="${s.session_id}">Delete</button></td>`;
         tbody.appendChild(tr);
       }
-      tbody.querySelectorAll('.use-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          $('restoreSessionId').value = btn.dataset.id;
-          document.querySelector('[data-tab="shield"]').click();
-        });
-      });
-      tbody.querySelectorAll('.del-btn').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          await fetch('/api/vaults/' + encodeURIComponent(btn.dataset.id), { method: 'DELETE' });
-          loadVaults();
-        });
-      });
+      tbody.querySelectorAll('.use-btn').forEach((b) => b.addEventListener('click', () => {
+        $('restoreSessionId').value = b.dataset.id;
+        document.querySelector('[data-tab="shield"]').click();
+      }));
+      tbody.querySelectorAll('.del-btn').forEach((b) => b.addEventListener('click', async () => {
+        await fetch('/api/vaults/' + encodeURIComponent(b.dataset.id), { method: 'DELETE' });
+        loadVaults();
+      }));
     }
 
+    async function loadTelemetry() {
+      const res = await fetch('/api/telemetry');
+      const data = await res.json();
+      $('telemetryPre').textContent = JSON.stringify(data, null, 2);
+    }
+
+    $('auditSearchBtn').addEventListener('click', loadAudit);
+    $('auditQuery').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadAudit(); });
     $('refreshVaultsBtn').addEventListener('click', loadVaults);
-    document.addEventListener('keydown', (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-        e.preventDefault();
-        $('redactBtn').click();
-      }
-    });
     $('purgeVaultsBtn').addEventListener('click', async () => {
       await fetch('/api/vaults/purge', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
       loadVaults();
+    });
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); $('redactBtn').click(); }
     });
   </script>
 </body>

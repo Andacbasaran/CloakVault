@@ -9,13 +9,16 @@ from pathlib import Path
 from typing import Optional, Sequence
 
 from . import __version__
+from .audit_db import AuditDatabase
 from .clipboard import mask_clipboard_once, restore_clipboard_once, watch_clipboard
 from .config import ProjectConfig, discover_config, load_config_file
 from .documents import redact_file, scrub_image_metadata
 from .engine import RedactionEngine, RedactionMode, _partial_mask
 from .githook import install_pre_commit_hook, uninstall_pre_commit_hook
+from .proxy import run_privacy_proxy
 from .reports import FileFinding, render_html_audit_report, scan_path
 from .server import run_studio
+from .telemetry import check_for_updates, get_hardware_telemetry
 from .vault import VaultStore
 
 
@@ -286,6 +289,40 @@ def _cmd_init(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_proxy(args: argparse.Namespace) -> int:
+    engine = _build_engine(args)
+    run_privacy_proxy(upstream_url=args.upstream, host=args.host, port=args.port, engine=engine)
+    return 0
+
+
+def _cmd_audit(args: argparse.Namespace) -> int:
+    db = AuditDatabase(Path(args.db)) if args.db else AuditDatabase()
+    if args.export:
+        Path(args.export).write_text(db.export_json(limit=args.limit), encoding="utf-8")
+        print(f"Exported audit log to {args.export}")
+        return 0
+    events = db.search(query=args.query or "", limit=args.limit)
+    if args.json:
+        print(json.dumps({"stats": db.stats(), "events": events}, ensure_ascii=False, indent=2))
+        return 0
+    st = db.stats()
+    print(f"Audit DB: {st['total_events']} events · {st['total_findings']} total findings · avg {st['avg_elapsed_ms']} ms")
+    for e in events:
+        print(f"  #{e['id']} [{e['action']}/{e['mode']}] {e['source']} — {e['finding_count']} findings ({e['elapsed_ms']} ms)")
+    return 0
+
+
+def _cmd_doctor(args: argparse.Namespace) -> int:
+    info = get_hardware_telemetry()
+    if args.check_update:
+        try:
+            info["update"] = check_for_updates()
+        except Exception as exc:
+            info["update_error"] = str(exc)
+    print(json.dumps(info, indent=2))
+    return 0
+
+
 def _cmd_vault(args: argparse.Namespace) -> int:
     store = VaultStore(Path(args.vault_dir)) if args.vault_dir else VaultStore()
     if args.vault_action == "list":
@@ -408,11 +445,34 @@ def build_parser() -> argparse.ArgumentParser:
     p_vault.set_defaults(func=_cmd_vault)
 
     # ui
-    p_ui = sub.add_parser("ui", help="Launch the 100% air-gapped Local Web Studio (127.0.0.1).")
+    p_ui = sub.add_parser("ui", help="Launch the 100% air-gapped Local Web Studio 2.0 (127.0.0.1).")
     p_ui.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1).")
     p_ui.add_argument("--port", type=int, default=8787, help="Bind port (default: 8787).")
     p_ui.add_argument("--no-browser", action="store_true", help="Do not auto-open the browser.")
     p_ui.set_defaults(func=lambda a: (run_studio(host=a.host, port=a.port, open_browser=not a.no_browser), 0)[1])
+
+    # proxy
+    p_proxy = sub.add_parser("proxy", help="Run a live OpenAI-compatible local AI Privacy Proxy on 127.0.0.1.")
+    p_proxy.add_argument("--upstream", required=True, help="Upstream API base URL (e.g. https://api.openai.com).")
+    p_proxy.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1).")
+    p_proxy.add_argument("--port", type=int, default=8788, help="Bind port (default: 8788).")
+    p_proxy.add_argument("--config", help="Path to .cloakvault.toml or .cloakvault.json.")
+    p_proxy.add_argument("--entity", action="append", help="Custom entity as 'Text:LABEL'.")
+    p_proxy.set_defaults(func=_cmd_proxy)
+
+    # audit
+    p_audit = sub.add_parser("audit", help="Search or export the SQLite WAL + FTS5 local audit log.")
+    p_audit.add_argument("query", nargs="?", default="", help="Turkish diacritic-insensitive FTS5 search query.")
+    p_audit.add_argument("--limit", type=int, default=30, help="Max results (default: 30).")
+    p_audit.add_argument("--export", help="Export audit events to a JSON file.")
+    p_audit.add_argument("--db", help="Custom SQLite audit DB path.")
+    p_audit.add_argument("--json", action="store_true")
+    p_audit.set_defaults(func=_cmd_audit)
+
+    # doctor
+    p_doc = sub.add_parser("doctor", help="Show local hardware telemetry and optional update check.")
+    p_doc.add_argument("--check-update", action="store_true", help="Opt-in check against GitHub Releases.")
+    p_doc.set_defaults(func=_cmd_doctor)
 
     return parser
 

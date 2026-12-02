@@ -2,6 +2,15 @@
 
 All notable changes to **CloakVault** will be documented in this file.
 
+## [2.0.0] - 2026-12-02
+
+### Added
+- **Live OpenAI-Compatible Local AI Privacy Proxy** (`cloakvault proxy --upstream <URL>`): intercepts `/v1/chat/completions` on `127.0.0.1`, reversibly masks outgoing prompts in flight, and transparently restores placeholders in the model's reply.
+- **SQLite WAL + FTS5 Audit Log** (`audit_db.py`, `cloakvault audit`): sub-millisecond Turkish diacritic-insensitive full-text search across local privacy events and JSON export.
+- **Studio 2.0 Local Web UI**: 5-tab interface (AI Shield, Docs & EXIF, Audit FTS5, Vaults, AI Proxy & Telemetry) with TR/EN language switcher, color-highlighted token preview, and `Cmd/Ctrl+Enter` shortcut.
+- **Expanded Detectors**: 10-digit Turkish VKN checksum validation, Shannon Entropy fallback scanner (`HIGH_ENTROPY_SECRET`), PyPI/npm/SendGrid/Discord/Telegram/Azure secret detectors.
+- **Visual Assets & Benchmarks**: `assets/app_icon.png`, `assets/app_icon.ico`, `assets/ui_preview.png`, `assets/benchmark_chart.png`, `COMPATIBILITY.md`, `CODE_OF_CONDUCT.md`, and live client-side playground on `cloakvault.andacbasaran.com`.
+
 ## [1.0.0] - 2026-11-30
 
 ### Added

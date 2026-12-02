@@ -13,9 +13,11 @@ from typing import Any, Optional
 from urllib.parse import urlparse
 
 from . import __version__
+from .audit_db import AuditDatabase
 from .detectors import CATEGORIES, DetectorConfig
 from .documents import redact_uploaded_bytes
 from .engine import RedactionEngine, RedactionMode
+from .telemetry import get_hardware_telemetry
 from .vault import VaultStore
 
 _WEB_DIR = Path(__file__).parent / "web"
@@ -47,6 +49,8 @@ def dispatch_api_request(
     path: str,
     data: Optional[dict[str, Any]],
     store: VaultStore,
+    audit_db: Optional[AuditDatabase] = None,
+    query: str = "",
 ) -> tuple[int, dict[str, Any]]:
     """Pure in-process API router used by both HTTP handler and unit tests."""
     payload_in = data or {}
@@ -58,6 +62,15 @@ def dispatch_api_request(
                 "air_gapped": True,
                 "categories": list(CATEGORIES),
             }
+        if path == "/api/telemetry":
+            return HTTPStatus.OK, {
+                "telemetry": get_hardware_telemetry(),
+                "audit_stats": audit_db.stats() if audit_db else {"total_events": 0, "total_findings": 0, "avg_elapsed_ms": 0.0},
+            }
+        if path == "/api/audit":
+            events = audit_db.search(query=query, limit=100) if audit_db else []
+            stats = audit_db.stats() if audit_db else {"total_events": 0, "total_findings": 0, "avg_elapsed_ms": 0.0}
+            return HTTPStatus.OK, {"events": events, "stats": stats}
         if path == "/api/vaults":
             store.purge_expired()
             return HTTPStatus.OK, {"sessions": store.list_sessions()}
@@ -86,6 +99,16 @@ def dispatch_api_request(
                 result = engine.redact(text, mode=mode, vault=vault)
                 if vault is not None and result.detections:
                     store.save(vault, passphrase=passphrase)
+                if audit_db is not None and result.detections:
+                    audit_db.record_event(
+                        source=label or "web_studio:text",
+                        action="redact",
+                        mode=result.mode.value,
+                        finding_count=len(result.detections),
+                        elapsed_ms=result.elapsed_ms,
+                        session_id=vault.session_id if vault else None,
+                        summary_by_type=result.summary_by_type,
+                    )
 
                 return HTTPStatus.OK, {
                     "output_text": result.output_text,
@@ -147,6 +170,16 @@ def dispatch_api_request(
                 )
                 if vault is not None and vault.placeholder_to_value:
                     store.save(vault, passphrase=passphrase)
+                if audit_db is not None:
+                    audit_db.record_event(
+                        source=f"file:{filename}",
+                        action="redact_file",
+                        mode=report.mode,
+                        finding_count=report.detection_count,
+                        session_id=vault.session_id if (vault and vault.placeholder_to_value) else None,
+                        summary_by_type=report.summary_by_type,
+                        notes=f"metadata_stripped={len(report.metadata_stripped)}",
+                    )
 
                 stem = Path(filename).stem
                 suffix = Path(filename).suffix or ".txt"
@@ -181,9 +214,13 @@ def create_server(
     host: str = "127.0.0.1",
     port: int = 8787,
     vault_store: Optional[VaultStore] = None,
+    audit_db: Optional[AuditDatabase] = None,
 ) -> ThreadingHTTPServer:
     """Create a configured local-only ThreadingHTTPServer."""
+    from urllib.parse import parse_qs
+
     store = vault_store or VaultStore()
+    db = audit_db or AuditDatabase()
     index_html = (_WEB_DIR / "index.html").read_bytes()
 
     class CloakVaultHandler(BaseHTTPRequestHandler):
@@ -223,7 +260,9 @@ def create_server(
                 self.end_headers()
                 self.wfile.write(index_html)
                 return
-            status, body = dispatch_api_request("GET", parsed.path, None, store)
+            qs = parse_qs(parsed.query)
+            q_val = qs.get("q", [""])[0]
+            status, body = dispatch_api_request("GET", parsed.path, None, store, audit_db=db, query=q_val)
             self._send_json(body, status=status)
 
         def do_POST(self) -> None:
@@ -233,12 +272,12 @@ def create_server(
             except Exception as exc:
                 self._send_json({"error": f"Invalid JSON payload: {exc}"}, status=HTTPStatus.BAD_REQUEST)
                 return
-            status, body = dispatch_api_request("POST", parsed.path, data, store)
+            status, body = dispatch_api_request("POST", parsed.path, data, store, audit_db=db)
             self._send_json(body, status=status)
 
         def do_DELETE(self) -> None:
             parsed = urlparse(self.path)
-            status, body = dispatch_api_request("DELETE", parsed.path, None, store)
+            status, body = dispatch_api_request("DELETE", parsed.path, None, store, audit_db=db)
             self._send_json(body, status=status)
 
     return ThreadingHTTPServer((host, port), CloakVaultHandler)

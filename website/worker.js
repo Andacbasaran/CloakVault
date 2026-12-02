@@ -2,12 +2,21 @@ import INDEX_HTML from "./index.html";
 
 const SITE_ORIGIN = "https://cloakvault.andacbasaran.com";
 const GITHUB_REPO = "Andacbasaran/CloakVault";
-const APP_VERSION = "1.0.0";
+const GITHUB_BRANCH = "main";
+const APP_VERSION = "2.0.0";
 const RELEASES_FALLBACK_URL = `https://github.com/${GITHUB_REPO}/releases/latest`;
 
 let cachedReleaseAssets = null;
 let cachedReleaseAtMs = 0;
 const RELEASE_CACHE_TTL_MS = 5 * 60 * 1000;
+
+const STATIC_ROUTES = {
+  "/assets/ui_preview.png": { repoPath: "/assets/ui_preview.png", contentType: "image/png" },
+  "/assets/benchmark_chart.png": { repoPath: "/assets/benchmark_chart.png", contentType: "image/png" },
+  "/assets/app_icon.png": { repoPath: "/assets/app_icon.png", contentType: "image/png" },
+  "/assets/app_icon.ico": { repoPath: "/assets/app_icon.ico", contentType: "image/x-icon" },
+  "/favicon.ico": { repoPath: "/assets/app_icon.ico", contentType: "image/x-icon" },
+};
 
 function githubApiHeaders(env, accept) {
   const headers = {
@@ -86,6 +95,20 @@ export default {
           "Cache-Control": "public, max-age=300",
         }),
       });
+    }
+
+    if (STATIC_ROUTES[path]) {
+      const route = STATIC_ROUTES[path];
+      const rawUrl = `https://raw.githubusercontent.com/${GITHUB_REPO}/${GITHUB_BRANCH}${route.repoPath}`;
+      const upstream = await fetch(rawUrl, { cf: { cacheEverything: true, cacheTtl: 3600 } });
+      if (upstream.ok) {
+        return new Response(upstream.body, {
+          headers: withSecurityHeaders({
+            "Content-Type": route.contentType,
+            "Cache-Control": "public, max-age=3600",
+          }),
+        });
+      }
     }
 
     if (path === "/robots.txt") {
