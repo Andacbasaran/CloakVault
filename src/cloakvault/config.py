@@ -67,13 +67,44 @@ class ProjectConfig:
         )
 
 
+def _parse_minimal_toml(text: str) -> dict[str, object]:
+    """Minimal zero-dependency TOML subset parser for Python 3.10 fallback."""
+    root: dict[str, object] = {}
+    current: dict[str, object] = root
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            sec_name = line[1:-1].strip()
+            sec: dict[str, object] = {}
+            root[sec_name] = sec
+            current = sec
+            continue
+        if "=" not in line:
+            continue
+        k_raw, v_raw = line.split("=", 1)
+        key = k_raw.strip().strip('"').strip("'")
+        val_s = v_raw.strip()
+        if val_s in ("true", "false"):
+            current[key] = val_s == "true"
+        elif val_s.startswith("[") and val_s.endswith("]"):
+            current[key] = json.loads(val_s)
+        elif (val_s.startswith('"') and val_s.endswith('"')) or (val_s.startswith("'") and val_s.endswith("'")):
+            current[key] = val_s[1:-1]
+        else:
+            current[key] = val_s
+    return root
+
+
 def _load_raw_config(path: Path) -> dict[str, object]:
     if path.suffix.lower() == ".json":
         return json.loads(path.read_text(encoding="utf-8"))
     if path.suffix.lower() == ".toml":
-        if tomllib is None:
-            raise RuntimeError("Reading .cloakvault.toml requires Python 3.11+ (use .cloakvault.json on 3.10).")
-        return tomllib.loads(path.read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8")
+        if tomllib is not None:
+            return tomllib.loads(text)
+        return _parse_minimal_toml(text)
     raise ValueError(f"Unsupported config format: {path.name}")
 
 

@@ -6,6 +6,7 @@ session metadata without external database servers.
 
 from __future__ import annotations
 
+from contextlib import closing
 import json
 import sqlite3
 import time
@@ -51,33 +52,34 @@ class AuditDatabase:
         return conn
 
     def _init_schema(self) -> None:
-        with self._connect() as conn:
-            conn.executescript(
-                """
-                CREATE TABLE IF NOT EXISTS audit_events (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    created_at REAL NOT NULL,
-                    source TEXT NOT NULL,
-                    action TEXT NOT NULL,
-                    mode TEXT NOT NULL,
-                    session_id TEXT,
-                    finding_count INTEGER NOT NULL DEFAULT 0,
-                    elapsed_ms REAL NOT NULL DEFAULT 0.0,
-                    summary_json TEXT NOT NULL DEFAULT '{}',
-                    notes TEXT NOT NULL DEFAULT ''
-                );
+        with closing(self._connect()) as conn:
+            with conn:
+                conn.executescript(
+                    """
+                    CREATE TABLE IF NOT EXISTS audit_events (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        created_at REAL NOT NULL,
+                        source TEXT NOT NULL,
+                        action TEXT NOT NULL,
+                        mode TEXT NOT NULL,
+                        session_id TEXT,
+                        finding_count INTEGER NOT NULL DEFAULT 0,
+                        elapsed_ms REAL NOT NULL DEFAULT 0.0,
+                        summary_json TEXT NOT NULL DEFAULT '{}',
+                        notes TEXT NOT NULL DEFAULT ''
+                    );
 
-                CREATE VIRTUAL TABLE IF NOT EXISTS audit_fts USING fts5(
-                    source_folded,
-                    action,
-                    mode,
-                    session_id,
-                    summary_folded,
-                    notes_folded,
-                    content=''
-                );
-                """
-            )
+                    CREATE VIRTUAL TABLE IF NOT EXISTS audit_fts USING fts5(
+                        source_folded,
+                        action,
+                        mode,
+                        session_id,
+                        summary_folded,
+                        notes_folded,
+                        content=''
+                    );
+                    """
+                )
 
     def record_event(
         self,
@@ -92,37 +94,38 @@ class AuditDatabase:
     ) -> int:
         now = time.time()
         summary_json = json.dumps(summary_by_type or {}, ensure_ascii=False)
-        with self._connect() as conn:
-            cur = conn.execute(
-                """
-                INSERT INTO audit_events
-                    (created_at, source, action, mode, session_id, finding_count, elapsed_ms, summary_json, notes)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (now, source, action, mode, session_id, finding_count, elapsed_ms, summary_json, notes),
-            )
-            rowid = int(cur.lastrowid or 0)
-            conn.execute(
-                """
-                INSERT INTO audit_fts
-                    (rowid, source_folded, action, mode, session_id, summary_folded, notes_folded)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    rowid,
-                    fold_turkish(source),
-                    action.lower(),
-                    mode.lower(),
-                    (session_id or "").lower(),
-                    fold_turkish(summary_json),
-                    fold_turkish(notes),
-                ),
-            )
-            return rowid
+        with closing(self._connect()) as conn:
+            with conn:
+                cur = conn.execute(
+                    """
+                    INSERT INTO audit_events
+                        (created_at, source, action, mode, session_id, finding_count, elapsed_ms, summary_json, notes)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (now, source, action, mode, session_id, finding_count, elapsed_ms, summary_json, notes),
+                )
+                rowid = int(cur.lastrowid or 0)
+                conn.execute(
+                    """
+                    INSERT INTO audit_fts
+                        (rowid, source_folded, action, mode, session_id, summary_folded, notes_folded)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        rowid,
+                        fold_turkish(source),
+                        action.lower(),
+                        mode.lower(),
+                        (session_id or "").lower(),
+                        fold_turkish(summary_json),
+                        fold_turkish(notes),
+                    ),
+                )
+                return rowid
 
     def search(self, query: str = "", limit: int = 50) -> list[dict[str, Any]]:
         """Full-text search audit history with Turkish diacritic folding."""
-        with self._connect() as conn:
+        with closing(self._connect()) as conn:
             q = fold_turkish(query.strip())
             if not q:
                 rows = conn.execute(
@@ -160,7 +163,7 @@ class AuditDatabase:
         ]
 
     def stats(self) -> dict[str, Any]:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn:
             row = conn.execute(
                 """
                 SELECT
